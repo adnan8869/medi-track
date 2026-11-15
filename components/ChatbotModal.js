@@ -13,7 +13,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 
-const GEMINI_API_KEY = 'AIzaSyBhjozQWHRlyYRUGDzadeJspYOMi80NPVY';
+const GEMINI_PROXY_URL = process.env.EXPO_PUBLIC_GEMINI_PROXY_URL;
 
 const ChatbotModal = () => {
   const [modalVisible, setModalVisible] = useState(false);
@@ -26,46 +26,6 @@ const ChatbotModal = () => {
       parts: [{ text: 'Main ek AI doctor hoon. Aap kaise madad chahte hain?' }],
     },
   ]);
-
-  // const sendMessage = async () => {
-  //   if (!input.trim()) return;
-
-  //   const newMessages = [...messages, { role: 'user', text: input }];
-  //   setMessages(newMessages);
-  //   setLoading(true);
-
-  //   try {
-  //     const res = await axios.post(
-  //       'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=AIzaSyBhjozQWHRlyYRUGDzadeJspYOMi80NPVY',
-  //       {
-  //         contents: [
-  //           {
-  //             parts: [
-  //               {
-  //                 text: `Tum ek AI doctor ho. Patient tumse apna issue batayega. Jis language me patient sawal kare, tum usi language me jawab do. Sirf doctor jaisa jawab do, unnecessary translation ya repeat mat karo. Patient ka message: "${input}"`,
-  //               },
-  //             ],
-  //           },
-  //         ],
-  //       },
-  //       {
-  //         headers: {
-  //           'Content-Type': 'application/json',
-  //         },
-  //       }
-  //     );
-
-  //     const aiReply =
-  //       res.data.candidates?.[0]?.content?.parts?.[0]?.text || 'Sorry, I did not understand.';
-  //     setMessages([...newMessages, { role: 'ai', text: aiReply }]);
-  //   } catch (err) {
-  //     console.log('❌ Error:', err.response?.data || err.message);
-  //     setMessages([...newMessages, { role: 'ai', text: 'Error fetching reply from Gemini API.' }]);
-  //   }
-
-  //   setInput('');
-  //   setLoading(false);
-  // };
 
   const sendMessage = async () => {
     if (!input.trim()) return;
@@ -80,8 +40,12 @@ const ChatbotModal = () => {
     setLoading(true);
 
     try {
+      if (!GEMINI_PROXY_URL) {
+        throw new Error('Gemini proxy is not configured');
+      }
+
       const res = await axios.post(
-        'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=AIzaSyBhjozQWHRlyYRUGDzadeJspYOMi80NPVY',
+        GEMINI_PROXY_URL,
         {
           contents: newHistory,
         },

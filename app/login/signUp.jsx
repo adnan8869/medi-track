@@ -3,10 +3,8 @@ import React, { useState } from 'react';
 import Colors from '../../constant/Colors';
 import { useRouter } from 'expo-router';
 import { auth, db } from './../../config/FirebaseConfig';
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { setLocalStorage } from '../../service/Storage';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function SignUp() {
   const router = useRouter();
@@ -24,34 +22,17 @@ export default function SignUp() {
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
-      // await updateProfile(user, { displayName: userName });
-      console.log('user name:', userName);
-      console.log('User ID:', user.uid);
-      console.log('User Email:', user.providerData[0].email);
-
       try {
         await setDoc(doc(db, 'users', user.uid), {
           email: email,
           name: userName,
           createdAt: new Date(),
           userId: user.uid,
-          password: password,
         });
-        console.log('Data saved to Firestore');
       } catch (firestoreError) {
-        console.log('Firestore error:', firestoreError.message);
+        console.error('Unable to save user profile:', firestoreError);
       }
 
-      await AsyncStorage.setItem(
-        'userDetail',
-        JSON.stringify({
-          email: email,
-          name: userName,
-          createdAt: new Date(),
-          userId: user.uid,
-          password: password,
-        })
-      );
       router.push('(tabs)');
     } catch (error) {
       console.log('Signup error:', error.code, error.message);

@@ -48,3 +48,11 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+
+## Gemini chatbot configuration
+
+The mobile app does not contain a Gemini API key. Configure
+`EXPO_PUBLIC_GEMINI_PROXY_URL` with a trusted backend endpoint that keeps the
+Gemini key server-side and forwards chatbot requests. Copy `.env.example` to
+`.env.local` for local development. Never put a Gemini key in this repository
+or in an Expo client-side environment variable.

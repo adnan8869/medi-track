@@ -5,20 +5,17 @@ import { useRouter } from 'expo-router';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth, db } from '../../config/FirebaseConfig';
 import { setLocalStorage } from '../../service/Storage';
-import { doc, getDoc } from 'firebase/firestore';
+import { deleteField, doc, getDoc, updateDoc } from 'firebase/firestore';
 
 export default function SignIn() {
   const router = useRouter();
   const [email, setEmail] = React.useState();
   const [password, setPassword] = React.useState();
   const OnSignInClick = () => {
-    console.log('SignIn Clicked');
     if (!email || !password) {
       Alert.alert('Please enter Email & Password');
       return;
     }
-    console.log('Email: ', email);
-    console.log('Password: ', password);
 
     signInWithEmailAndPassword(auth, email, password)
       .then(async (userCredential) => {
@@ -26,32 +23,31 @@ export default function SignIn() {
         const user = userCredential.user;
         // console.log(user);
         const uid = user.uid;
-        console.log('Logged in UID:', uid);
-
         // Fetch document from Firestore
         const userDocRef = doc(db, 'users', uid);
         const userDocSnap = await getDoc(userDocRef);
 
         if (userDocSnap.exists()) {
           const userData = userDocSnap.data();
-          console.log('User Firestore Data:', userData);
+          const { password: storedPassword, ...safeUserData } = userData;
 
-          // Example: Store in AsyncStorage or any variable
-          await setLocalStorage('userDetail', userData);
-          // router.push('(tabs)');
+          if (storedPassword) {
+            await updateDoc(userDocRef, { password: deleteField() });
+          }
+
+          await setLocalStorage('userDetail', safeUserData);
           router.replace('/(tabs)');
         } else {
-          console.log('No such document!');
+          Alert.alert('User profile not found');
         }
-        // await setLocalStorage('userDetail', user);
-        // console.log('User from localStorage: ', signin);
-        // ...
       })
       .catch((error) => {
         const errorCode = error.code;
-        const errorMessage = error.message;
         if (errorCode === 'auth/invalid-credential') {
           Alert.alert('Invalid email or password');
+        } else {
+          console.error('Sign-in error:', error);
+          Alert.alert('Unable to sign in');
         }
       });
   };
